@@ -4,6 +4,7 @@ import { ResourcePanel } from "./components/ResourcePanel";
 import { theme } from "./theme";
 import { StatusBar } from "./components/StatusBar";
 import { getSystemInfo } from "./utils/system";
+import { formatBytes } from "./utils/format";
 
 function App() {
   const renderer = useRenderer();
@@ -15,6 +16,8 @@ function App() {
   });
 
   const system = getSystemInfo();
+  const usedMemory = system.totalmemory - system.freememory;
+  const memoryUsage = (usedMemory / system.totalmemory) * 100;
   
   return (
     <box
@@ -64,10 +67,16 @@ function App() {
         </ResourcePanel>
         <ResourcePanel title="02 // MEMORY" color={theme.primary}>
           <text attributes={TextAttributes.DIM}>
-            TOTAL MEM: {system.totalmemory / 1024 / 1024 / 1024 }
+            TOTAL MEM: {formatBytes(system.totalmemory)}
           </text>
           <text attributes={TextAttributes.DIM}>
-          FREE MEM: {system.freememory / 1024 / 1024 / 1024 }
+          FREE MEM: {formatBytes(system.freememory)}
+        </text>
+        <text attributes={TextAttributes.DIM}>
+          USED MEM: {formatBytes(usedMemory)}
+        </text>
+        <text>
+          UTILIZATION: --%
         </text>
         </ResourcePanel>
     </box>

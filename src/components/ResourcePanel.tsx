@@ -19,7 +19,8 @@ export function ResourcePanel({
             borderColor={theme.border}
             flexGrow={1}
             padding={1}
-            flexDirection="column"    
+            flexDirection="column"  
+            flexBasis={0}  
         >
             <text fg={color}>{title}</text>
             {children}
