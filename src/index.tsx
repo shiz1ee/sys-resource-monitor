@@ -5,6 +5,7 @@ import { theme } from "./theme";
 import { StatusBar } from "./components/StatusBar";
 import { getSystemInfo } from "./utils/system";
 import { formatBytes } from "./utils/format";
+import { useState, useEffect } from "react";
 
 function App() {
   const renderer = useRenderer();
@@ -15,7 +16,15 @@ function App() {
     }
   });
 
-  const system = getSystemInfo();
+  const [system, setSystem] = useState(getSystemInfo)
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSystem(getSystemInfo());
+    }, 1000);
+
+    return () => clearInterval(interval)
+  }, []);
   const usedMemory = system.totalmemory - system.freememory;
   const memoryUsage = (usedMemory / system.totalmemory) * 100;
   
