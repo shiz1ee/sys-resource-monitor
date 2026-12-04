@@ -12,6 +12,7 @@ function App() {
       renderer.destroy();
     }
   });
+  
   return (
     <box
       flexGrow={1}
