@@ -6,6 +6,8 @@ import { StatusBar } from "./components/StatusBar";
 import { getSystemInfo, getCpuTimes, calculateCpuUsage } from "./utils/system";
 import { formatBytes } from "./utils/format";
 import { useState, useEffect } from "react";
+import { ProgressBar } from "./components/ProgressBar";
+import { Sparkline } from "./components/Sparkline";
 
 function App() {
   const renderer = useRenderer();
@@ -18,6 +20,8 @@ function App() {
 
   const [system, setSystem] = useState(getSystemInfo);
   const [cpuUsage, setCpuUsage] = useState<number | null>(null);
+  const [cpuHistory, setCpuHistory] = useState<number[]>([]);
+  const [memoryHistory, setMemoryHistory] = useState<number[]>([]);
 
   useEffect(() => {
     let previousCpu = getCpuTimes();
@@ -25,16 +29,29 @@ function App() {
     const interval = setInterval(() => {
       const currentCpu = getCpuTimes();
 
-      setCpuUsage(
-        calculateCpuUsage(previousCpu, currentCpu)
+      const usage = calculateCpuUsage(
+        previousCpu,
+        currentCpu
       );
+
+      setCpuUsage(usage);
 
       previousCpu = currentCpu;
 
-      setSystem(getSystemInfo());
+      const currentSystem = getSystemInfo();
+
+      setSystem(currentSystem);
+
+      const ramUsage =
+        ((currentSystem.totalmemory = currentSystem.freememory) /
+          currentSystem.totalmemory) * 100
+      
+      setCpuHistory(prev => [...prev, usage].slice(-30));
+
+      setMemoryHistory(prev => [...prev, ramUsage].slice(-30));
     }, 1000);
 
-    return () => clearInterval(interval)
+    return () => clearInterval(interval);
   }, []);
 
   const usedMemory = system.totalmemory - system.freememory;
@@ -85,10 +102,18 @@ function App() {
             ARCHITECHTURE: {system.architecture}
           </text>
           <text>
-            CPU Usage: {cpuUsage === null
+            UTILIZATION: {cpuUsage === null
               ? "--"
               : cpuUsage.toFixed(1)}%
           </text>
+          <ProgressBar value={cpuUsage ?? 0 } />
+          <box flexDirection="column" marginTop={1}>
+            <text attributes={TextAttributes.DIM}>
+              HISTORY // 30s
+            </text>
+
+            <Sparkline values={cpuHistory} />
+          </box>
         </ResourcePanel>
         <ResourcePanel title="02 // MEMORY" color={theme.primary}>
           <text attributes={TextAttributes.DIM}>
@@ -101,8 +126,16 @@ function App() {
           USED MEM: {formatBytes(usedMemory)}
         </text>
         <text>
-          UTILIZATION: --%
+          UTILIZATION: {(memoryUsage).toFixed(1)}%
         </text>
+        <ProgressBar value={memoryUsage} />
+        <box flexDirection="column" marginTop={1}>
+            <text attributes={TextAttributes.DIM}>
+              HISTORY // 30s
+            </text>
+
+            <Sparkline values={memoryHistory} />
+          </box>
         </ResourcePanel>
     </box>
     <box flexDirection="row" gap={1} flexGrow={1}>
