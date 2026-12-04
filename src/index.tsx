@@ -3,11 +3,10 @@ import { createRoot, useKeyboard, useRenderer } from "@opentui/react";
 import { ResourcePanel } from "./components/ResourcePanel";
 import { theme } from "./theme";
 import { StatusBar } from "./components/StatusBar";
-import { getSystemInfo, getCpuTimes, calculateCpuUsage } from "./utils/system";
 import { formatBytes } from "./utils/format";
-import { useState, useEffect } from "react";
 import { ProgressBar } from "./components/ProgressBar";
 import { Sparkline } from "./components/Sparkline";
+import { useTelementry } from "./hooks/useTelemetry";
 
 function App() {
   const renderer = useRenderer();
@@ -18,44 +17,7 @@ function App() {
     }
   });
 
-  const [system, setSystem] = useState(getSystemInfo);
-  const [cpuUsage, setCpuUsage] = useState<number | null>(null);
-  const [cpuHistory, setCpuHistory] = useState<number[]>([]);
-  const [memoryHistory, setMemoryHistory] = useState<number[]>([]);
-
-  useEffect(() => {
-    let previousCpu = getCpuTimes();
-
-    const interval = setInterval(() => {
-      const currentCpu = getCpuTimes();
-
-      const usage = calculateCpuUsage(
-        previousCpu,
-        currentCpu
-      );
-
-      setCpuUsage(usage);
-
-      previousCpu = currentCpu;
-
-      const currentSystem = getSystemInfo();
-
-      setSystem(currentSystem);
-
-      const ramUsage =
-        ((currentSystem.totalmemory = currentSystem.freememory) /
-          currentSystem.totalmemory) * 100
-      
-      setCpuHistory(prev => [...prev, usage].slice(-30));
-
-      setMemoryHistory(prev => [...prev, ramUsage].slice(-30));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const usedMemory = system.totalmemory - system.freememory;
-  const memoryUsage = (usedMemory / system.totalmemory) * 100;
+  const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
   
   return (
     <box

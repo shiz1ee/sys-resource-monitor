@@ -41,3 +41,17 @@ export function calculateCpuUsage(
 
     return (1 - idleDifference / totalDifference)* 100
 }
+
+export function calculateMemoryUsage(
+    system: ReturnType<typeof getSystemInfo>
+) {
+    const usedMemory =
+        system.totalmemory - system.freememory
+    
+    const memoryUsage =
+        (usedMemory / system.totalmemory) * 100;
+    
+    return { usedMemory, memoryUsage };
+        
+        
+}
