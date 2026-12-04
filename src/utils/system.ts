@@ -13,3 +13,31 @@ export function getSystemInfo() {
 
     };
 }
+
+export function getCpuTimes() {
+    let idle = 0;
+    let total = 0;
+
+    for (const cpu of os.cpus()) {
+        idle += cpu.times.idle;
+
+        total += Object.values(cpu.times).reduce(
+            (sum, time) => sum + time,
+            0
+        );
+    }
+
+    return { idle, total }
+}
+
+export function calculateCpuUsage(
+    previous: ReturnType<typeof getCpuTimes>,
+    current: ReturnType<typeof getCpuTimes>
+): number {
+    const idleDifference = current.idle - previous.idle;
+    const totalDifference = current.total - previous.total;
+
+    if (totalDifference <= 0) return 0;
+
+    return (1 - idleDifference / totalDifference)* 100
+}

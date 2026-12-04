@@ -3,7 +3,7 @@ import { createRoot, useKeyboard, useRenderer } from "@opentui/react";
 import { ResourcePanel } from "./components/ResourcePanel";
 import { theme } from "./theme";
 import { StatusBar } from "./components/StatusBar";
-import { getSystemInfo } from "./utils/system";
+import { getSystemInfo, getCpuTimes, calculateCpuUsage } from "./utils/system";
 import { formatBytes } from "./utils/format";
 import { useState, useEffect } from "react";
 
@@ -16,15 +16,27 @@ function App() {
     }
   });
 
-  const [system, setSystem] = useState(getSystemInfo)
+  const [system, setSystem] = useState(getSystemInfo);
+  const [cpuUsage, setCpuUsage] = useState<number | null>(null);
 
   useEffect(() => {
+    let previousCpu = getCpuTimes();
+
     const interval = setInterval(() => {
+      const currentCpu = getCpuTimes();
+
+      setCpuUsage(
+        calculateCpuUsage(previousCpu, currentCpu)
+      );
+
+      previousCpu = currentCpu;
+
       setSystem(getSystemInfo());
     }, 1000);
 
     return () => clearInterval(interval)
   }, []);
+
   const usedMemory = system.totalmemory - system.freememory;
   const memoryUsage = (usedMemory / system.totalmemory) * 100;
   
@@ -72,7 +84,11 @@ function App() {
           <text attributes={TextAttributes.DIM}>
             ARCHITECHTURE: {system.architecture}
           </text>
-          <text>CPU Usage: --%</text>
+          <text>
+            CPU Usage: {cpuUsage === null
+              ? "--"
+              : cpuUsage.toFixed(1)}%
+          </text>
         </ResourcePanel>
         <ResourcePanel title="02 // MEMORY" color={theme.primary}>
           <text attributes={TextAttributes.DIM}>
