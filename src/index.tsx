@@ -3,6 +3,7 @@ import { createRoot, useKeyboard, useRenderer } from "@opentui/react";
 import { ResourcePanel } from "./components/ResourcePanel";
 import { theme } from "./theme";
 import { StatusBar } from "./components/StatusBar";
+import { getSystemInfo } from "./utils/system";
 
 function App() {
   const renderer = useRenderer();
@@ -12,6 +13,8 @@ function App() {
       renderer.destroy();
     }
   });
+
+  const system = getSystemInfo();
   
   return (
     <box
@@ -38,18 +41,34 @@ function App() {
         <text attributes={TextAttributes.DIM}>
           VERSION 0.1.0
         </text>
+        <text attributes={TextAttributes.DIM}>
+          HOST: {system.hostname}
+        </text>
+        <text attributes={TextAttributes.DIM}>
+          PLATFORM: {system.platform}
+        </text>
 
       </box>
       <box flexDirection="row" gap={1} flexGrow={1}>
         <ResourcePanel title="01 // CPU" color={theme.primary}>
           <text attributes={TextAttributes.DIM}>
-            CPU Usage: --%
+            MODEL: {system.cpuModel}
           </text>
+          <text attributes={TextAttributes.DIM}>
+            LOGICAL CORES: {system.cores}
+          </text>
+          <text attributes={TextAttributes.DIM}>
+            ARCHITECHTURE: {system.architecture}
+          </text>
+          <text>CPU Usage: --%</text>
         </ResourcePanel>
         <ResourcePanel title="02 // MEMORY" color={theme.primary}>
           <text attributes={TextAttributes.DIM}>
-            MEMORY Usage: --%
+            TOTAL MEM: {system.totalmemory / 1024 / 1024 / 1024 }
           </text>
+          <text attributes={TextAttributes.DIM}>
+          FREE MEM: {system.freememory / 1024 / 1024 / 1024 }
+        </text>
         </ResourcePanel>
     </box>
     <box flexDirection="row" gap={1} flexGrow={1}>
