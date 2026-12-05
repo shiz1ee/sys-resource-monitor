@@ -7,6 +7,7 @@ import { formatBytes } from "./utils/format";
 import { ProgressBar } from "./components/ProgressBar";
 import { Sparkline } from "./components/Sparkline";
 import { useTelementry } from "./hooks/useTelemetry";
+import { useStorage } from "./hooks/useStorage";
 
 function App() {
   const renderer = useRenderer();
@@ -18,6 +19,7 @@ function App() {
   });
 
   const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
+  const drives = useStorage();
   
   return (
     <box
@@ -102,9 +104,35 @@ function App() {
     </box>
     <box flexDirection="row" gap={1} flexGrow={1}>
         <ResourcePanel title="03 // STORAGE" color={theme.secondary}>
-          <text attributes={TextAttributes.DIM}>
-            STORAGE Usage: --%
-          </text>
+          {drives.map(drive => (
+            <box
+              key={drive.mount}
+              flexDirection="column"
+              marginBottom={1}
+            >
+              <text fg={theme.secondary}>
+                DRIVE {drive.mount} // {drive.type}
+              </text>
+
+              <text attributes={TextAttributes.DIM}>
+                TOTAL: {formatBytes(drive.size)}
+              </text>
+
+              <text attributes={TextAttributes.DIM}>
+                USED: {formatBytes(drive.used)}
+              </text>
+
+              <text attributes={TextAttributes.DIM}>
+                FREE: {formatBytes(drive.available)}
+              </text>
+
+              <text>
+                UTILIZATION: {drive.use.toFixed(1)}%
+              </text>
+
+              <ProgressBar value={drive.use} />
+            </box>
+          ))}
         </ResourcePanel>
         <ResourcePanel title="04 // NETWORK" color={theme.secondary}>
           <text attributes={TextAttributes.DIM}>
