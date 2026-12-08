@@ -18,12 +18,18 @@ export function ResourcePanel({
             borderStyle="single"
             borderColor={theme.border}
             flexGrow={1}
-            padding={1}
+            paddingLeft={1}
+            paddingRight={1}
             flexDirection="column"  
             flexBasis={0}  
         >
-            <text fg={color}>{title}</text>
-            {children}
+            <text fg={color} flexShrink={0}>
+                {title}
+            </text>
+
+            <box flexDirection="column" flexShrink={0}>
+                {children}
+            </box>
         </box>
     );
 }

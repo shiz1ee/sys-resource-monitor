@@ -40,7 +40,9 @@ function App() {
         flexDirection="column"
         borderStyle="double"
         borderColor="#00c133"
-        padding={1}  
+        paddingLeft={1}
+        paddingRight={1}
+        flexShrink={0}
       >
         <text fg="#ff0000" attributes={TextAttributes.BOLD}>
           SYS-Makers-Elysium
@@ -109,13 +111,13 @@ function App() {
           </box>
         </ResourcePanel>
     </box>
-    <box flexDirection="row" gap={1} flexGrow={1}>
+    <box flexDirection="row" gap={1} flexGrow={2}>
         <ResourcePanel title="03 // STORAGE" color={theme.secondary}>
           {drives.map(drive => (
             <box
               key={drive.mount}
               flexDirection="column"
-              marginBottom={1}
+              
             >
               <text fg={theme.secondary}>
                 DRIVE {drive.mount} // {drive.type}

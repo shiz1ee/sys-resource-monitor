@@ -7,14 +7,15 @@ export function StatusBar() {
             borderStyle="single"
             borderColor={theme.border}
             paddingLeft={1}
-            paddingRight={1}    
+            paddingRight={1}   
+            flexShrink={0} 
         >
             <text fg={theme.success}>
                 ■ SYSTEM ONLINE
             </text>
 
             <text fg={theme.muted}>
-                V0.1.0 | ES: EXIT
+                V0.1.0 | ESC: EXIT
             </text>
 
         </box>
