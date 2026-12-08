@@ -3,11 +3,13 @@ import { createRoot, useKeyboard, useRenderer } from "@opentui/react";
 import { ResourcePanel } from "./components/ResourcePanel";
 import { theme } from "./theme";
 import { StatusBar } from "./components/StatusBar";
-import { formatBytes } from "./utils/format";
+import { formatBytes, formatSpeed } from "./utils/format";
 import { ProgressBar } from "./components/ProgressBar";
 import { Sparkline } from "./components/Sparkline";
 import { useTelementry } from "./hooks/useTelemetry";
 import { useStorage } from "./hooks/useStorage";
+import { useDiskTelementry } from "./hooks/useDiskTelemetry";
+
 
 function App() {
   const renderer = useRenderer();
@@ -20,6 +22,11 @@ function App() {
 
   const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
   const drives = useStorage();
+  const disk = useDiskTelementry();
+
+  const diskActivity = disk
+    ? Math.max(0, Math.min(100, 100 - disk.PercentIdleTime))
+    : null;
   
   return (
     <box
@@ -133,6 +140,27 @@ function App() {
               <ProgressBar value={drive.use} />
             </box>
           ))}
+          <box flexDirection="column" marginTop={1}>
+            <text fg={theme.secondary}>
+              I/O // ALL DRIVES
+            </text>
+
+            <text>
+              READ: {formatSpeed(disk?.DiskReadBytesPersec ?? null)}
+            </text>
+
+            <text>
+              WRITE: {formatSpeed(disk?.DiskWriteBytesPersec ?? null)}
+            </text>
+
+            <text>
+              ACTIVITY: {diskActivity?.toFixed(1) ?? "--"}%
+            </text>
+
+            {diskActivity !== null && (
+              <ProgressBar value={diskActivity} />
+            )}
+          </box>
         </ResourcePanel>
         <ResourcePanel title="04 // NETWORK" color={theme.secondary}>
           <text attributes={TextAttributes.DIM}>
