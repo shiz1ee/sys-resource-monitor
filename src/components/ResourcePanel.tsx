@@ -5,19 +5,22 @@ import { theme } from "../theme";
 type ResourcePanelProps = {
     title: string;
     color: string;
+    width: number;
     children: ReactNode;
 };
 
 export function ResourcePanel({
     title,
     color,
+    width,
     children,
 }: ResourcePanelProps) {
     return (
         <box
+            width={width}
+            flexShrink={0}
             borderStyle="single"
             borderColor={theme.border}
-            flexGrow={1}
             paddingLeft={1}
             paddingRight={1}
             flexDirection="column"  
@@ -27,7 +30,7 @@ export function ResourcePanel({
                 {title}
             </text>
 
-            <box flexDirection="column" flexShrink={0}>
+            <box flexDirection="column" flexShrink={0} width="100%">
                 {children}
             </box>
         </box>

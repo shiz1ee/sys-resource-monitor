@@ -9,25 +9,35 @@ export function ProgressBar({
     value,
     segments = 24,
 }: ProgressBarProps) {
-    const safeValue = Math.max(0, Math.min(100, value));
-    const filled = Math.round((safeValue / 100) * segments);
+
+    const count = Number.isFinite(segments)
+        ? Math.max(1, Math.floor(segments))
+        : 24;
+    const safeValue = Number.isFinite(value)
+        ? Math.max(0, Math.min(100, value))
+        : 0;
+    const filled = Math.round((safeValue / 100) * count);
 
     const color =
-    value >= 85
+    safeValue >= 85
         ? theme.primary
-        : value >= 65
+        : safeValue >= 65
             ? theme.warning
-            : theme.success
+            : theme.success;
     
     return (
-        <box flexDirection="row">
-            <text fg={color}>
-                {"█". repeat(filled)}
-            </text>
+        <text
+            height={1}
+            flexShrink={0}
+            wrapMode="none"
+        >
+            <span fg={color}>
+                {"█".repeat(filled)}
+            </span>
 
-            <text fg={theme.muted}>
-                {"░". repeat(segments - filled)}
-            </text>
-        </box>
+            <span fg={theme.muted}>
+                {"░".repeat(count - filled)}
+            </span>
+        </text>
     );
 }

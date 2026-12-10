@@ -1,7 +1,10 @@
 import { theme } from "../theme"
+
 export function StatusBar() {
     return (
         <box
+            width="100%"
+            height={3}
             flexDirection="row"
             justifyContent="space-between"
             borderStyle="single"
@@ -10,14 +13,14 @@ export function StatusBar() {
             paddingRight={1}   
             flexShrink={0} 
         >
-            <text fg={theme.success}>
+            <text fg={theme.success} wrapMode="none">
                 ■ SYSTEM ONLINE
             </text>
 
-            <text fg={theme.muted}>
-                V0.1.0 | ESC: EXIT
+            <text fg={theme.muted} wrapMode="none">
+                UP/DOWN | ESC: EXIT
             </text>
 
         </box>
-    )
+    );
 }
