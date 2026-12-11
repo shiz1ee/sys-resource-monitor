@@ -1,5 +1,5 @@
 import { createCliRenderer, TextAttributes } from "@opentui/core";
-import { createRoot, useKeyboard, useRenderer } from "@opentui/react";
+import { createRoot, useKeyboard } from "@opentui/react";
 import { ResourcePanel } from "./components/ResourcePanel";
 import { theme } from "./theme";
 import { formatBytes, formatSpeed } from "./utils/format";
@@ -17,13 +17,15 @@ import {
   useResponsiveLayout,
 } from "./hooks/useResponsiveLayout"
 
-function App() {
-  const renderer = useRenderer();
+function App({ onExit }: { onExit: () => void }) {
   const layout = useResponsiveLayout();
 
   useKeyboard((key) => {
-    if (key.name === "escape") {
-      renderer.destroy();
+    if (
+        key.name === "escape" ||
+        (key.ctrl && key.name === "c")
+    ) {
+      onExit();
     }
   });
 
@@ -221,5 +223,24 @@ function App() {
 );
 }
 
-const renderer = await createCliRenderer();
-createRoot(renderer).render(<App />);
+const renderer = await createCliRenderer({
+    exitOnCtrlC: false,
+});
+
+const root = createRoot(renderer);
+
+let closing = false;
+
+function shutdown() {
+    if (closing) return;
+
+    closing = true;
+
+    try {
+        root.unmount();
+    } finally {
+        renderer.destroy();
+    }
+}
+
+root.render(<App onExit={shutdown} />);

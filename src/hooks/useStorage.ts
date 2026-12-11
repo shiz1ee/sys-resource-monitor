@@ -7,16 +7,37 @@ export function useStorage() {
     >([]);
 
     useEffect(() => {
+        let active = true;
+
+        let timer: ReturnType<typeof setTimeout> | undefined;
+
         async function updateStorage() {
-            const data = await getStorageInfo();
-            setDrives(data);
+            try {
+                const data = await getStorageInfo();
+
+                if (active) {
+                    setDrives(data);
+                }
+            } catch {
+                if (active) {
+                    setDrives([]);
+                }
+            } finally {
+                if (active) {
+                    timer = setTimeout(updateStorage, 10000);
+                }
+            }
         }
 
-        updateStorage();
+        void updateStorage();
 
-        const interval = setInterval(updateStorage, 5000);
+        return () => {
+            active = false;
 
-        return () => clearInterval(interval);
+            if (timer !== undefined) {
+                clearTimeout(timer);
+            }
+        };
     }, []);
 
     return drives;
