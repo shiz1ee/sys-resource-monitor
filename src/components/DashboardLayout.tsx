@@ -17,19 +17,19 @@ export function DashboardLayout({
     platform,
     children,
 }: LayoutProps) {
-    if (layout.toosmall) {
+    if (layout.tooSmall) {
         return (
             <box
-                width={layout.width}
-                height={layout.height}
-                overflow="hidden"    
+                width={layout.contentWidth}
+                height={layout.fitGrid
+                    ? layout.rowHeight
+                    : undefined}
+                flexDirection={layout.wide ? "row" : "column"}
+                alignItems="stretch"
+                flexShrink={0}
+                gap={1}
             >
-                <text
-                    fg={theme.warning}
-                    wrapMode="char"    
-                >
-                    Resize terminal (50 x 14 minimum). ESC: EXIT
-                </text>
+                {children}
             </box>
         );
     }
@@ -82,22 +82,36 @@ export function DashboardLayout({
                 )}
             </box>
 
-            <scrollbox
-                width="100%"
-                flexGrow={1}
-                flexBasis={0}
-                minHeight={0}
-                scrollY
-                scrollX={false}
-                focused
-                contentOptions={{
-                    flexDirection: "column",
-                    alignItems: "flex-start",
-                    gap: 1,
-                }}
-            >
-                {children}
-            </scrollbox>
+            {layout.fitGrid ? (
+                <box
+                    width="100%"
+                    flexDirection="column"
+                    flexGrow={1}
+                    flexBasis={0}
+                    minHeight={0}
+                    gap={1}
+                    overflow="hidden"
+                >
+                    {children}
+                </box>
+            ): (
+                <scrollbox
+                    width="100%"
+                    flexGrow={1}
+                    flexBasis={0}
+                    minHeight={0}
+                    scrollY
+                    scrollX={false}
+                    focused
+                    contentOptions={{
+                        flexDirection: "column",
+                        alignItems: "flex-start",
+                        gap: 1,
+                    }}
+                >
+                    {children}
+                </scrollbox>
+            )}
 
             <StatusBar />
         </box>

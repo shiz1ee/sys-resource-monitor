@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createCliRenderer, TextAttributes } from "@opentui/core";
 import { createRoot, useKeyboard } from "@opentui/react";
 import { ResourcePanel } from "./components/ResourcePanel";
@@ -18,7 +19,8 @@ import {
 } from "./hooks/useResponsiveLayout"
 
 function App({ onExit }: { onExit: () => void }) {
-  const layout = useResponsiveLayout();
+  const [details, setDetails] = useState(false);
+  const layout = useResponsiveLayout(details);
 
   useKeyboard((key) => {
     if (
@@ -26,6 +28,9 @@ function App({ onExit }: { onExit: () => void }) {
         (key.ctrl && key.name === "c")
     ) {
       onExit();
+    }
+    if (key.name === "d") {
+        setDetails(prev => !prev);
     }
   });
 
@@ -50,7 +55,7 @@ function App({ onExit }: { onExit: () => void }) {
                 title="01 // CPU"
                 color={theme.primary}
             >
-                <text attributes={TextAttributes.DIM}>
+                <text attributes={TextAttributes.DIM} wrapMode={layout.fitGrid ? "none" : "word"} height={layout.fitGrid ? 1 : undefined} flexShrink={0}>
                     MODEL: {system.cpuModel}
                 </text>
 
@@ -75,7 +80,7 @@ function App({ onExit }: { onExit: () => void }) {
 
                 <box
                     flexDirection="column"
-                    marginTop={1}
+                    marginTop={layout.fitGrid ? 0 : 1}
                     flexShrink={0}
                 >
                     <text attributes={TextAttributes.DIM}>
@@ -117,7 +122,7 @@ function App({ onExit }: { onExit: () => void }) {
 
                 <box
                     flexDirection="column"
-                    marginTop={1}
+                    marginTop={layout.fitGrid ? 0 : 1}
                     flexShrink={0}
                 >
                     <text attributes={TextAttributes.DIM}>
@@ -146,31 +151,52 @@ function App({ onExit }: { onExit: () => void }) {
                     </text>
                 )}
 
-                {drives.map(drive => (
+                {(layout.fitGrid ? drives.slice(0, 1) : drives).map(drive => (
                     <box
                         key={drive.mount}
                         flexDirection="column"
                         flexShrink={0}
                     >
-                        <text fg={theme.secondary}>
-                            DRIVE {drive.mount} // {drive.type}
-                        </text>
+                        {layout.fitGrid ? (
+                            <>
+                                <text
+                                    fg={theme.secondary}
+                                    wrapMode="none"
+                                    height={1}
+                                >
+                                    {drive.mount} // {drive.use.toFixed(1)}%
+                                    {drives.length > 1
+                                        ? ` +${drives.length -1} more`
+                                        : ""}
+                                </text>
 
-                        <text attributes={TextAttributes.DIM}>
-                            TOTAL: {formatBytes(drive.size)}
-                        </text>
+                                <text attributes={TextAttributes.DIM}>
+                                    {formatBytes(drive.used)} / {formatBytes(drive.size)}
+                                </text>
+                            </>
+                        ) : (
+                            <>
+                                <text fg={theme.secondary}>
+                                    DRIVE {drive.mount} // {drive.type}
+                                </text>
 
-                        <text attributes={TextAttributes.DIM}>
-                            USED: {formatBytes(drive.used)}
-                        </text>
+                                <text attributes={TextAttributes.DIM}>
+                                    TOTAL: {formatBytes(drive.size)}
+                                </text>
 
-                        <text attributes={TextAttributes.DIM}>
-                            FREE: {formatBytes(drive.available)}
-                        </text>
+                                <text attributes={TextAttributes.DIM}>
+                                    USED: {formatBytes(drive.used)}
+                                </text>
 
-                        <text>
-                            UTILIZATION: {drive.use.toFixed(1)}%
-                        </text>
+                                <text attributes={TextAttributes.DIM}>
+                                    FREE: {formatBytes(drive.available)}
+                                </text>
+
+                                <text>
+                                    UTILIZATION: {drive.use.toFixed(1)}%
+                                </text>
+                            </>
+                        )}
 
                         <ProgressBar
                             segments={layout.chartWidth}
@@ -181,12 +207,14 @@ function App({ onExit }: { onExit: () => void }) {
 
                 <box
                     flexDirection="column"
-                    marginTop={1}
+                    marginTop={layout.fitGrid ? 0 : 1}
                     flexShrink={0}
                 >
-                    <text fg={theme.secondary}>
-                        I/O // ALL DRIVES
-                    </text>
+                    {!layout.fitGrid && (
+                        <text fg={theme.secondary}>
+                            I/O // ALL DRIVES
+                        </text>
+                    )}
 
                     <text>
                         READ: {formatSpeed(
@@ -204,7 +232,7 @@ function App({ onExit }: { onExit: () => void }) {
                         ACTIVITY: {diskActivity?.toFixed(1) ?? "--"}%
                     </text>
 
-                    {diskActivity !== null && (
+                    {!layout.fitGrid && diskActivity !== null && (
                         <ProgressBar
                             segments={layout.chartWidth}
                             value={diskActivity}
@@ -216,6 +244,7 @@ function App({ onExit }: { onExit: () => void }) {
             <NetworkPanel
                 width={layout.panelWidth}
                 network={network}
+                compact={layout.fitGrid}
             />
 
         </DashboardRow>

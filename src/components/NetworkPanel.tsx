@@ -10,17 +10,23 @@ import type {
 type NetworkPanelProps = {
     width: number;
     network: NetworkTelemetry[] | null;
+    compact: boolean;
 };
 
 export function NetworkPanel({
     width,
     network,
+    compact,
 }: NetworkPanelProps) {
     const interfaces = [...(network ?? [])].sort(
         (a, b) => 
         (b.BytesReceivedPersec + b.BytesSentPersec) -
         (a.BytesReceivedPersec + a.BytesSentPersec)
     );
+
+    const visibleInterfaces = compact
+        ? interfaces.slice(0, 2)
+        : interfaces;
 
     return (
         <ResourcePanel
@@ -40,29 +46,49 @@ export function NetworkPanel({
                 </text>
             )}
 
-            {interfaces.map(adapter => (
+            {visibleInterfaces.map((adapter, index) => (
                 <box
                     key={adapter.Name}
                     flexDirection="column"
                     flexShrink={0}
-                    marginTop={1}
+                    marginTop={compact ? 0 : 1}
                 >
+                    <text
+                        fg={theme.secondary}
+                        wrapMode="none"
+                        height={1}
+                        flexShrink={0}
+                    >
+                        {adapter.Name?.trim() ||
+                            `ADAPTER ${index + 1}`}
+                    </text>
+
                     <text fg={theme.success}>
-                        RX: {formatSpeed(adapter.BytesReceivedPersec)}
+                        DOWNLOAD / RX: {formatSpeed(adapter.BytesReceivedPersec)}
                     </text>
 
                     <text fg={theme.warning}>
-                        TX: {formatSpeed(adapter.BytesSentPersec)}
+                        UPLOAD / TX: {formatSpeed(adapter.BytesSentPersec)}
                     </text>
 
-                    <text attributes={TextAttributes.DIM}>
+                    {!compact && (
+                        <text attributes={TextAttributes.DIM}>
                         {adapter.BytesReceivedPersec > 0 ||
                          adapter.BytesSentPersec > 0
                             ? "TRAFFIC DETECTED"
                             : "NO TRAFFIC"}
                     </text>
+                    )}
                 </box>
             ))}
+
+            {compact && interfaces.length > 2 && (
+                <text
+                    attributes={TextAttributes.DIM}
+                >
+                    +{interfaces.length - 2} MORE // PRESS D
+                </text>
+            )}
         </ResourcePanel>
     );
 }

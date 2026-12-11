@@ -18,7 +18,7 @@ export function StatusBar() {
             </text>
 
             <text fg={theme.muted} wrapMode="none">
-                UP/DOWN | ESC: EXIT
+                D: VIEW | ESC: EXIT
             </text>
 
         </box>

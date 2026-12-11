@@ -27,18 +27,18 @@ while ($true) {
     try {
         $disk = Get-CimInstance Win32_perfFormattedData_PerfDisk_PhysicalDisk |
             Where-Object { $_.Name -eq '_Total' } |
-            Select-Object Name, DiskReadyBytesPersec, DiskWriteBytesPersec, PercentIdleTime
+            Select-Object Name, DiskReadBytesPersec, DiskWriteBytesPersec, PercentIdleTime
     } catch {}
             
     try {
         $network = @(Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface |
-            Select-Object Name, BytesRecievedPersec, BytesSentPersec)
+            Select-Object Name, BytesReceivedPersec, BytesSentPersec)
     } catch {}
     
     [PSCustomObject]@{
         disk = $disk
         network = $network
-    } | ConvertTo-Json -Depth 4 -Compass
+    } | ConvertTo-Json -Depth 4 -Compress
     
     Start-Sleep -Seconds 2
 }`
@@ -54,7 +54,7 @@ export function startWindowsMonitor() {
         ],
         {
             stdout: "pipe",
-            stderr: "ignore",
+            stderr: "inherit",
         }
     );
 }

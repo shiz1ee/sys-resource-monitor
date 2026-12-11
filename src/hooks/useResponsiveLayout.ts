@@ -1,29 +1,46 @@
 import { useTerminalDimensions } from "@opentui/react"
 
-export function useResponsiveLayout() {
+export function useResponsiveLayout(details = false) {
     const { width, height } = useTerminalDimensions();
 
-    const toosmall = width < 50 || height < 14;
+    const tooSmall = width < 50 || height < 14;
     const wide = width >= 90;
-    const compactHeader = height < 30 || width < 65;
 
-    const contentWidth = Math.max(1, width - 4);
+    const fitGrid = wide && height >= 31 && !details;
 
-    const panelWidth = wide
+    const compactHeader =
+        fitGrid || height < 30 || width < 65;
+    
+    const contentWidth = Math.max(
+        1,
+        width - (fitGrid ? 2 : 4)
+    );
+
+    const panelWidth = wide 
         ? Math.floor((contentWidth -1) / 2)
         : contentWidth;
     
-    const chartWidth = Math.max(1, panelWidth - 4);
+    const chartWidth = Math.max(
+        1,
+        panelWidth - 4
+    );
+
+    const rowHeight = Math.max(
+        1,
+        Math.floor((height - 11) / 2)
+    );
 
     return {
         width,
         height,
-        toosmall,
+        tooSmall,
         wide,
+        fitGrid,
         compactHeader,
         contentWidth,
         panelWidth,
         chartWidth,
+        rowHeight,
     };
 }
 
