@@ -7,7 +7,8 @@ import { ProgressBar } from "./components/ProgressBar";
 import { Sparkline } from "./components/Sparkline";
 import { useTelementry } from "./hooks/useTelemetry";
 import { useStorage } from "./hooks/useStorage";
-import { useDiskTelementry } from "./hooks/useDiskTelemetry";
+import { useWindowsTelemetry } from "./hooks/useWindowsTelemetry";
+import { NetworkPanel } from "./components/NetworkPanel";
 import {
   DashboardLayout,
   DashboardRow,
@@ -28,7 +29,7 @@ function App() {
 
   const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
   const drives = useStorage();
-  const disk = useDiskTelementry();
+  const { disk, network } = useWindowsTelemetry();
 
   const diskActivity = disk
     ? Math.max(0, Math.min(100, 100 - disk.PercentIdleTime))
@@ -210,15 +211,10 @@ function App() {
                 </box>
             </ResourcePanel>
 
-            <ResourcePanel
+            <NetworkPanel
                 width={layout.panelWidth}
-                title="04 // NETWORK"
-                color={theme.secondary}
-            >
-                <text attributes={TextAttributes.DIM}>
-                    NETWORK Usage: --%
-                </text>
-            </ResourcePanel>
+                network={network}
+            />
 
         </DashboardRow>
     </DashboardLayout>

@@ -1,35 +1,60 @@
-export type DiskTelementry = {
+export type DiskTelemetry = {
     Name: string;
     DiskReadBytesPersec: number;
     DiskWriteBytesPersec: number;
     PercentIdleTime: number;
 };
 
-const diskScript = `
-$ErrorActionPreference = 'stop'
+export type NetworkTelemetry = {
+    Name: string;
+    BytesReceivedPersec: number;
+    BytesSentPersec: number;
+}
+
+export type WindowsTelemetry = {
+    disk: DiskTelemetry | null;
+    network: NetworkTelemetry[] | null;
+};
+
+const telemetryScript = `
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 while ($true) {
-    Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk |
-    Where-Object { $_.Name -eq '_Total' } |
-    Select-Object Name, DiskReadBytesPersec, DiskWriteBytesPersec, PercentIdleTime |
-    ConvertTo-Json -Compress
+    $disk = $null
+    $network = $null
+    
+    try {
+        $disk = Get-CimInstance Win32_perfFormattedData_PerfDisk_PhysicalDisk |
+            Where-Object { $_.Name -eq '_Total' } |
+            Select-Object Name, DiskReadyBytesPersec, DiskWriteBytesPersec, PercentIdleTime
+    } catch {}
+            
+    try {
+        $network = @(Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface |
+            Select-Object Name, BytesRecievedPersec, BytesSentPersec)
+    } catch {}
+    
+    [PSCustomObject]@{
+        disk = $disk
+        network = $network
+    } | ConvertTo-Json -Depth 4 -Compass
     
     Start-Sleep -Seconds 2
-}
-`;
+}`
 
-export function startDiskMonitor() {
+export function startWindowsMonitor() {
     return Bun.spawn(
         [
             "powershell.exe",
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            diskScript,
+            telemetryScript,
         ],
         {
             stdout: "pipe",
-            stderr: "inherit",
+            stderr: "ignore",
         }
     );
 }
