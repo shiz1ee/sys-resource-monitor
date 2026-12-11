@@ -24,7 +24,7 @@ export function ResourcePanel({
             paddingLeft={1}
             paddingRight={1}
             flexDirection="column"  
-            flexBasis={0}  
+            overflow="hidden" 
         >
             <text fg={color} flexShrink={0}>
                 {title}

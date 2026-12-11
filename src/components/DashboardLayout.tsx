@@ -28,7 +28,7 @@ export function DashboardLayout({
                     fg={theme.warning}
                     wrapMode="char"    
                 >
-                    Detected: {layout.width} x {layout.height}
+                    Resize terminal (50 x 14 minimum). ESC: EXIT
                 </text>
             </box>
         );
@@ -58,7 +58,7 @@ export function DashboardLayout({
                     attributes={TextAttributes.BOLD}
                     flexShrink={0}
                 >
-                    SYS-Makes-Elysium
+                    SYS-Makers-Elysium
                 </text>
 
                 {!layout.compactHeader && (

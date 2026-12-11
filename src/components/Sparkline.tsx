@@ -26,7 +26,7 @@ export function Sparkline({
             (safeValue / 100) * (blocks.length - 1)
         );
 
-        return blocks[index] ?? "__";
+        return blocks[index] ?? "_";
     }).join("");
 
     return (
