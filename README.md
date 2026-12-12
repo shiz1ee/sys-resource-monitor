@@ -1,23 +1,32 @@
-# react
+## Elysium
+Elysium is a retro sci-fi typa inspired system resource monitor that brings real-time system diagnostics directly into your terminal.
+Built with OpenTUI, TypeScript and Bun, it aims to provide a clean responsive and lightweight alternative to traditional graphical system monitors.
 
-Requires [Bun](https://bun.sh/) 1.3.14 or later. See the [OpenTUI runtime support documentation](https://opentui.com/docs/getting-started/runtime-support/) for platform requirements.
+# Features
+- Real-time CPU and memory utilization
+- Live CPU and memory history graphs
+- Storage capacity, disk activity and read/write speeds.
+- Network interface monitoring with download and upload speed.
+- Responsive terminal layout with compact and detailed views.
+- Retro sci-fi inspired interface with keyboard navigation.
 
-To install dependencies:
+## Getting Started 
+Make sure you have Bun installed.
 
-```bash
+Install the dependencies: 
+```
 bun install
 ```
 
-To run:
+Run Elysium:
 
-```bash
-bun dev
+```
+bun src/index.tsx
 ```
 
-To typecheck:
+## Development Status 
+Elysium is currently udner acrive development...
 
-```bash
-bun run typecheck
-```
 
-This project was created using `bun create tui`. [create-tui](https://github.com/msmps/create-tui) is the easiest way to get started with OpenTUI.
+##About 
+I started this project to learn and get to know OpenTUi and other languages and functions , and to make a dedicated software for me to monitor real-time system resources(apparently my taskmanager takes a lot of ram to run), i am thinking of adding a feature where i could eventually add something like "mem reduct" software. 
