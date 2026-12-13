@@ -16,7 +16,9 @@ export function ProgressBar({
     const safeValue = Number.isFinite(value)
         ? Math.max(0, Math.min(100, value))
         : 0;
-    const filled = Math.round((safeValue / 100) * count);
+    const filled = safeValue > 0
+        ? Math.max(1, Math.round((safeValue / 100) * count))
+        : 0;
 
     const color =
     safeValue >= 85

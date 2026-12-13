@@ -17,6 +17,7 @@ export type GpuTelemetry = {
     utilization: number | null;
     dedicatedUsage: number;
     sharedUsage: number;
+    dedicatedTotal: number | null;
 };
 
 export type WindowsTelemetry = {
@@ -30,6 +31,12 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 $gpuNames = @{}
+$gpuTotals = @{}
+$controllers = @()
+
+try {
+    $controllers = @(get-CimInstance Win32_VideoController)
+} catch {}
 
 try {
     $devices = Get-PnpDevice -Class Display -PresentOnly
@@ -44,6 +51,26 @@ try {
 
             $key = 'luid_0x{0}_0x{1}' -f $high, $low
             $gpuNames[$key] = $device.FriendlyName
+
+            $controller = $controllers |
+                Where-Object { $_.PNPDeviceID -eq $device.InstanceId} |
+                Select-Object -First 1
+            
+            $gpuTotals[$key] =$controller.AdapterRAM
+
+            try {
+                $driver = (Get-PnpDeviceProperty -InstanceId $device.InstanceId -KeyName 'DEVPKEY_Device_Driver').Data
+                $path = Join-Path 'HKLM:/SYSTEM/CurrentControlSet/Control/Class' $driver
+                $capacity = Get-ItemPropertyValue -LiteralPath $path -Name 'HardwareInformation.qwMemorySize'
+
+                if ($capacity  -is [byte[]]) {
+                    $capacity = [BitConverter]::ToUInt64($capacity, 0)
+                }
+
+                if ($capacity -gt 0) {
+                    $gpuTotals[$key] = $capacity
+                }
+            } catch {}
         } catch {}
     }
 } catch {}
@@ -116,6 +143,7 @@ while ($true) {
                     utilization = $usage
                     dedicatedUsage = [double]$adapter.DedicatedUsage
                     sharedUsage = [double]$adapter.sharedUsage
+                    dedicatedTotal = $gpuTotals[$luid]
                 }
             }
          )

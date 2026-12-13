@@ -10,7 +10,9 @@ type GpuPanelProps = {
 };
 
 function formatMemory(bytes: number) {
-    return (bytes / 1024 ** 2).toFixed(1) + "Mib";
+    if (bytes >= 1024 ** 3)
+        return (bytes / 1024 ** 3).toFixed(1) + " Gb";
+    return (bytes / 1024 ** 2).toFixed(1) + " Mb";
 }
 
 export function GpuPanel({
@@ -70,7 +72,11 @@ export function GpuPanel({
 
                         <text>
                             DEDICATED MEMORY: {
-                                formatMemory(adapter.dedicatedUsage)
+                                formatMemory(adapter.dedicatedUsage) + " / " +
+                                    (adapter.dedicatedTotal
+                                        ? formatMemory(adapter.dedicatedTotal)
+                                        : "--"
+                                    )
                             }
                         </text>
 
