@@ -17,37 +17,52 @@ import {
 import {
   useResponsiveLayout,
 } from "./hooks/useResponsiveLayout"
+import { GpuPanel } from "./components/GpuPanel";
 
 function App({ onExit }: { onExit: () => void }) {
-  const [details, setDetails] = useState(false);
-  const layout = useResponsiveLayout(details);
+    const [details, setDetails] = useState(false);
+    const [showGpu, setShowGpu] = useState(false);
 
-  useKeyboard((key) => {
+    const layout = useResponsiveLayout(details);
+
+    useKeyboard((key) => {
     if (
         key.name === "escape" ||
         (key.ctrl && key.name === "c")
     ) {
-      onExit();
+        onExit();
     }
     if (key.name === "d") {
         setDetails(prev => !prev);
     }
-  });
+    if (key.name === "g") {
+        setShowGpu(prev => !prev);
+    }
+    });
 
-  const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
-  const drives = useStorage();
-  const { disk, network } = useWindowsTelemetry();
+    const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
+    const drives = useStorage();
+    const { disk, network, gpu } = useWindowsTelemetry();
 
-  const diskActivity = disk
+    const diskActivity = disk
     ? Math.max(0, Math.min(100, 100 - disk.PercentIdleTime))
     : null;
-  
-  return (
+
+    return (
     <DashboardLayout
         layout={layout}
         hostname={system.hostname}
         platform={system.platform}
     >
+
+        {showGpu ? (
+            <GpuPanel 
+                width={layout.contentWidth}
+                gpu={gpu}
+            />
+        ) : (
+            <>
+
         <DashboardRow layout={layout}>
 
             <ResourcePanel
@@ -248,6 +263,8 @@ function App({ onExit }: { onExit: () => void }) {
             />
 
         </DashboardRow>
+        </>
+        )}
     </DashboardLayout>
 );
 }

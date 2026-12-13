@@ -11,18 +11,47 @@ export type NetworkTelemetry = {
     BytesSentPersec: number;
 }
 
+export type GpuTelemetry = {
+    id: string;
+    name: string;
+    utilization: number | null;
+    dedicatedUsage: number;
+    sharedUsage: number;
+};
+
 export type WindowsTelemetry = {
     disk: DiskTelemetry | null;
     network: NetworkTelemetry[] | null;
+    gpu: GpuTelemetry[] | null;
 };
 
 const telemetryScript = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
+$gpuNames = @{}
+
+try {
+    $devices = Get-PnpDevice -Class Display -PresentOnly
+
+    foreach ($device in $devices) {
+        try {
+            $property = Get-PnpDeviceProperty -InstanceId $device.InstanceId -KeyName '{60B193CB-5276-4D0F-96FC-F173ABAD3EC6} 2'
+
+            $hex = '{0:x16}' -f [uint64]$property.Data
+            $high = $hex.Substring(0, 8)
+            $low = $hex.Substring(8, 8)
+
+            $key = 'luid_0x{0}_0x{1}' -f $high, $low
+            $gpuNames[$key] = $device.FriendlyName
+        } catch {}
+    }
+} catch {}
+
 while ($true) {
     $disk = $null
     $network = $null
+    $gpu = $null
     
     try {
         $disk = Get-CimInstance Win32_perfFormattedData_PerfDisk_PhysicalDisk |
@@ -34,10 +63,68 @@ while ($true) {
         $network = @(Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface |
             Select-Object Name, BytesReceivedPersec, BytesSentPersec)
     } catch {}
+
+    try {
+        $memory = @(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory)
+
+        $engineLoads = @{}
+        $adapterLoads = @{}
+        $engineAvailable = $false
+
+        try {
+            $engines = Get-CimInstance Win32_PerfFormattedData_GpuPerformanceCounters_GPUEngine
+
+            foreach ($engine in $engines) {
+                if ($engine.Name -match '^pid_[0-9]+_') {
+                    $key = $engine.Name -replace '^pid_[0-9]+_', ''
+                    $engineLoads[$key] += [double]$engine.UtilizationPercentage
+                }
+            }
+            
+            foreach ($key in $engineLoads.keys) {
+                if ($key -match '^(luid_.*?_phys_[0-9]+)_eng_') {
+                    $adapter = $Matches[1]
+
+                    $adapterLoads[$adapter] = [Math]::Max(
+                        [double]$adapterLoads[$adapter],
+                        $engineLoads[$key]
+                    )
+                }
+            }
+            
+            $engineAvailable = $true
+        } catch {}
+         $gpu = @(
+            foreach ($adapter in $memory) {
+                $id = $adapter.Name
+                $luid = $id -replace '_phys_[0-9]+$', ''
+                $name = $gpuNames[$luid]
+                if (-not $name) {
+                    continue
+                }
+                $usage = $null
+
+                if ($engineAvailable) {
+                    $usage = [Math]::Min(
+                        100, [double]$adapterLoads[$id]
+                    )
+                }
+                
+                [PSCustomObject]@{
+                    id = $id
+                    name = $name
+                    utilization = $usage
+                    dedicatedUsage = [double]$adapter.DedicatedUsage
+                    sharedUsage = [double]$adapter.sharedUsage
+                }
+            }
+         )
+    } catch {}
     
     [PSCustomObject]@{
         disk = $disk
         network = $network
+        gpu = $gpu
     } | ConvertTo-Json -Depth 4 -Compress
     
     Start-Sleep -Seconds 2
