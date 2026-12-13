@@ -20,10 +20,18 @@ export type GpuTelemetry = {
     dedicatedTotal: number | null;
 };
 
+export type ProcessTelemetry = {
+    pid: number;
+    name: string;
+    cpu: number;
+    memory: number;
+};
+
 export type WindowsTelemetry = {
     disk: DiskTelemetry | null;
     network: NetworkTelemetry[] | null;
     gpu: GpuTelemetry[] | null;
+    processes: ProcessTelemetry[] | null;
 };
 
 const telemetryScript = `
@@ -75,10 +83,13 @@ try {
     }
 } catch {}
 
+$logicalCores = [Math]::Max(1, [Environment]::ProcessorCount)
+
 while ($true) {
     $disk = $null
     $network = $null
     $gpu = $null
+    $processes = $null
     
     try {
         $disk = Get-CimInstance Win32_perfFormattedData_PerfDisk_PhysicalDisk |
@@ -148,11 +159,29 @@ while ($true) {
             }
          )
     } catch {}
+
+    try {
+        $processes = @(
+            Get-CimInstance Win32_PerfFormattedData_PerfProc_process |
+                Where-Object { $_.IDProcess -gt 0 -and $_.Name -ne '_Total' } |
+                ForEach-Object {
+                    [PSCustomObject]@{
+                        pid = [int]$_.IDProcess
+                        name = $_.Name
+                        cpu = [Math]::min(
+                            100.0, [double]$_.PercentProcessorTime / $logicalCores
+                        )
+                        memory = [double]$_.WorkingSetPrivate
+                    }
+                }
+        )
+    } catch {}
     
     [PSCustomObject]@{
         disk = $disk
         network = $network
         gpu = $gpu
+        processes = $processes
     } | ConvertTo-Json -Depth 4 -Compress
     
     Start-Sleep -Seconds 2

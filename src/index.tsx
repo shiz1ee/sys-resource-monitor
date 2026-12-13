@@ -18,12 +18,14 @@ import {
   useResponsiveLayout,
 } from "./hooks/useResponsiveLayout"
 import { GpuPanel } from "./components/GpuPanel";
+import { ProcessPanel } from "./components/ProcessPanel";
 
 function App({ onExit }: { onExit: () => void }) {
     const [details, setDetails] = useState(false);
     const [showGpu, setShowGpu] = useState(false);
+    const [showProcesses, setShowProcesses] = useState(false);
 
-    const layout = useResponsiveLayout(details);
+    const layout = useResponsiveLayout(details || showGpu || showProcesses);
 
     useKeyboard((key) => {
     if (
@@ -37,12 +39,17 @@ function App({ onExit }: { onExit: () => void }) {
     }
     if (key.name === "g") {
         setShowGpu(prev => !prev);
+        setShowProcesses(false);
+    }
+    if (key.name === "p") {
+        setShowProcesses(prev => !prev);
+        setShowGpu(false);
     }
     });
 
     const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
     const drives = useStorage();
-    const { disk, network, gpu } = useWindowsTelemetry();
+    const { disk, network, gpu , processes} = useWindowsTelemetry();
 
     const diskActivity = disk
     ? Math.max(0, Math.min(100, 100 - disk.PercentIdleTime))
@@ -54,8 +61,11 @@ function App({ onExit }: { onExit: () => void }) {
         hostname={system.hostname}
         platform={system.platform}
     >
+        
 
-        {showGpu ? (
+        {showProcesses ? (
+            <ProcessPanel  width={layout.contentWidth} processes={processes}/>
+        ): showGpu ? (
             <GpuPanel 
                 width={layout.contentWidth}
                 gpu={gpu}

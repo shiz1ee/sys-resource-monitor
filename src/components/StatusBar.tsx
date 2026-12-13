@@ -18,7 +18,7 @@ export function StatusBar() {
             </text>
 
             <text fg={theme.muted} wrapMode="none">
-                G: GPU | D: VIEW | ESC: EXIT
+               P: PROC | G: GPU | D: VIEW | ESC: EXIT
             </text>
 
         </box>

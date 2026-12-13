@@ -93,5 +93,6 @@ export function useWindowsTelemetry() {
         disk: telemetry?.disk ?? null,
         network: telemetry?.network ?? null,
         gpu: telemetry?.gpu ?? null,
+        processes: telemetry?.processes ?? null,
     };
 }
