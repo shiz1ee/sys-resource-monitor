@@ -14,20 +14,44 @@ type SortMode = "cpu" | "memory";
 
 function formatMemory(bytes: number) {
     if (bytes >= 1024 ** 3)
-        return (bytes / 1024 ** 3).toFixed(1) + " GiB";
-    return (bytes / 1024 ** 2).toFixed(1) + " MiB";
+        return (bytes / 1024 ** 3).toFixed(1) + " GB";
+    return (bytes / 1024 ** 2).toFixed(1) + " MB";
 }
 
 export function ProcessPanel({
     width,
     processes,
 }: ProcessPanelProps) {
-    const [sort, setSort] = useState<SortMode>("cpu");
+    const [sort, setSort] = useState<SortMode>("memory");
     const [page, setPage] = useState(0);
+    const [grouped, setGrouped] = useState(true);
 
     const pageSize = 20;
 
-    const sorted = [...(processes ?? [])].sort(
+    const groups = new Map<
+        string, ProcessTelemetry & { count: number }
+    >();
+
+    for (const proc of processes ?? []) {
+        const name = proc.name.trim().replace(/#[0-9]+$/, "");
+        const key = grouped ? name.toLowerCase() : String(proc.pid);
+
+        const existing = groups.get(key);
+
+        if (existing) {
+            existing.cpu += proc.cpu;
+            existing.memory += proc.memory;
+            existing.count++;
+        } else {
+            groups.set(key, {
+                ...proc,
+                name: grouped ? name : proc.name,
+                count: 1,
+            });
+        }
+    }
+
+    const sorted = [...groups.values()].sort(
         (a, b) => b[sort] - a[sort]
     );
 
@@ -55,6 +79,11 @@ export function ProcessPanel({
         if (key.name === "left") {
             setPage(Math.max(0, currentPage - 1));
         }
+
+        if (key.name === "a") {
+            setGrouped(prev => !prev);
+            setPage(0);
+        }
     });
     const nameWidth = Math.max(8, width - 33);
 
@@ -65,18 +94,18 @@ export function ProcessPanel({
         color="primary"
     >
         <text attributes={TextAttributes.DIM}>
-            PROCESSES: {sorted.length} | SORT: {sort.toUpperCase()}
+            PROCESSES: {processes?.length ?? 0} | {grouped ? "GROUPED" : "INDIVIDUAL"}: {sorted.length} | SORT: {sort.toUpperCase()}
         </text>
 
         <text fg={theme.muted}>
-            S: SORT | LEFT/RIGHT: PAGE
+            S: SORT | A: GROUP | LEFT/RIGHT: PAGE
         </text>
 
         <box
         marginTop={1} flexDirection="column"
         >
             <text fg={theme.secondary} wrapMode="none">
-                {"PID".padEnd(8)}
+                {(grouped ? "COUNT" : "PID").padEnd(8)}
                 {"PROCESS".padEnd(nameWidth)}
                 {"CPU %".padStart(8)}
                 {"RAM".padStart(12)}
@@ -92,7 +121,7 @@ export function ProcessPanel({
                     wrapMode="none"
                     flexShrink={0}
                 >
-                    {String(proc.pid).padEnd(8)}
+                    {String(grouped ? proc.count : proc.pid).padEnd(8)}
                     {proc.name.slice(0, nameWidth).padEnd(nameWidth)}
                     {proc.cpu.toFixed(1).padStart(8)}
                     {formatMemory(proc.memory).padStart(12)}

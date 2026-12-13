@@ -29,8 +29,7 @@ function App({ onExit }: { onExit: () => void }) {
 
     useKeyboard((key) => {
     if (
-        key.name === "escape" ||
-        (key.ctrl && key.name === "c")
+        key.name === "escape" 
     ) {
         onExit();
     }
