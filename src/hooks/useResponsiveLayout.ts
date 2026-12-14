@@ -30,6 +30,11 @@ export function useResponsiveLayout(details = false) {
         Math.floor((height - 11) / 2)
     );
 
+    const contentHeight = Math.max(
+        1,
+        height - (compactHeader ? 10 : 14)
+    );
+
     return {
         width,
         height,
@@ -41,6 +46,7 @@ export function useResponsiveLayout(details = false) {
         panelWidth,
         chartWidth,
         rowHeight,
+        contentHeight,
     };
 }
 

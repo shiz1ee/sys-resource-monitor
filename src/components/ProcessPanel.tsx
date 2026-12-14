@@ -8,6 +8,7 @@ import type { ProcessTelemetry } from "../providers/windows";
 type ProcessPanelProps = {
     width: number;
     processes: ProcessTelemetry[] | null;
+    height: number;
 };
 
 type SortMode = "cpu" | "memory";
@@ -21,12 +22,16 @@ function formatMemory(bytes: number) {
 export function ProcessPanel({
     width,
     processes,
+    height,
 }: ProcessPanelProps) {
     const [sort, setSort] = useState<SortMode>("memory");
     const [page, setPage] = useState(0);
     const [grouped, setGrouped] = useState(true);
 
-    const pageSize = 20;
+    const pageSize = Math.max(
+        1,
+        Math.min(20, height -11)
+    );
 
     const groups = new Map<
         string, ProcessTelemetry & { count: number }
@@ -91,7 +96,7 @@ export function ProcessPanel({
     <ResourcePanel
         width={width}
         title="06 // PROCESS MONITOR"
-        color="primary"
+        color={theme.primary}
     >
         <text attributes={TextAttributes.DIM}>
             PROCESSES: {processes?.length ?? 0} | {grouped ? "GROUPED" : "INDIVIDUAL"}: {sorted.length} | SORT: {sort.toUpperCase()}

@@ -21,15 +21,21 @@ export function DashboardLayout({
         return (
             <box
                 width={layout.contentWidth}
-                height={layout.fitGrid
-                    ? layout.rowHeight
-                    : undefined}
-                flexDirection={layout.wide ? "row" : "column"}
-                alignItems="stretch"
-                flexShrink={0}
-                gap={1}
+                height={layout.height}
+                flexDirection="column"
+                justifyContent="center"
+                alignItems="center"
             >
-                {children}
+                <text fg={theme.warning}> 
+                    TERMINAL TOO SMALL
+                </text>
+
+                <text attributes={TextAttributes.DIM}>
+                    Minimum: 50 x 14
+                </text>
+
+                <text>Resize to continue</text>
+                <text>ESC: EXIT</text>
             </box>
         );
     }
@@ -128,6 +134,7 @@ export function DashboardRow({
     return (
         <box
             width={layout.contentWidth}
+            height={layout.fitGrid ? layout.rowHeight : undefined}
             flexDirection={layout.wide ? "row" : "column"}
             alignItems ="stretch"
             flexShrink={0}

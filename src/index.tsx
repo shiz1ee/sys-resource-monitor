@@ -85,7 +85,7 @@ function App({ onExit }: { onExit: () => void }) {
         {showSettings ? (
             <SettingsPanel  width={layout.contentWidth} mode={mode}/>
         ) : showProcesses ? (
-            <ProcessPanel  width={layout.contentWidth} processes={processes}/>
+            <ProcessPanel  width={layout.contentWidth} processes={processes} height={layout.contentHeight}/>
         ): showGpu ? (
             <GpuPanel 
                 width={layout.contentWidth}
