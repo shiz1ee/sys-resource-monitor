@@ -1,32 +1,76 @@
-## Elysium
-Elysium is a retro sci-fi typa inspired system resource monitor that brings real-time system diagnostics directly into your terminal.
-Built with OpenTUI, TypeScript and Bun, it aims to provide a clean responsive and lightweight alternative to traditional graphical system monitors.
+## SYS-Makers-Elysium
+A retro sci-fi instpired terminal-based system resource monitor for windows, built with OpenTUI, react, typescrip and bun.
 
 # Features
-- Real-time CPU and memory utilization
-- Live CPU and memory history graphs
+- Real-time CPU and memory utilization.
+- Live CPU and memory history graphs.
 - Storage capacity, disk activity and read/write speeds.
 - Network interface monitoring with download and upload speed.
+- GPU utilization and memory monitoring.
+- Process monitoring, sorting and grouping.
 - Responsive terminal layout with compact and detailed views.
-- Retro sci-fi inspired interface with keyboard navigation.
+- Live, Balanced, and Echo performance modes.
+- Persistent user settings
+- keyboard navigation.
 
-## Getting Started 
-Make sure you have Bun installed.
+## Installation
+* Standalone executable *
+1. Download elysium.exe from Github Releases section.
+2. Open a terminal in the downloaded file's directory.
+3. Run:
+```
+.\elysium.exe
+```
+No need for Bun installation.
 
-Install the dependencies: 
+* Run from source *
+Make sure bun is installed.
 ```
 bun install
+bun run start
 ```
-
-Run Elysium:
-
+* Build from source *
 ```
-bun src/index.tsx
+bun run build
 ```
+the executable will be generated in dist/elysium.exe
 
-## Development Status 
-Elysium is currently udner acrive development...
+## Keyboard Controls
 
+| Key | Action |
+| :--- | :--- |
+| `D` | Toggle detailed dashboard |
+| `G` | Toggle GPU monitor |
+| `P` | Toggle process monitor |
+| `S` | Change process sorting |
+| `A` | Toggle process grouping |
+| `←` / `→` | Navigate process pages |
+| `H` | Open settings |
+| `R` | Cycle performance modes in settings |
+| `ESC` | Exit Elysium |
 
-##About 
-I started this project to learn and get to know OpenTUi and other languages and functions , and to make a dedicated software for me to monitor real-time system resources(apparently my taskmanager takes a lot of ram to run), i am thinking of adding a feature where i could eventually add something like "mem reduct" software. 
+## Screenshots
+
+### Main Dashboard
+
+![Main Dashboard](screenshots/dashboard.png)
+
+### Detailed Dashboard
+
+![Detailed Dashboard](screenshots/detailed.png)
+
+### GPU monitor
+
+![GGPU monitor](screenshots/gpu.png)
+
+### Process Monitor
+
+![process Monitor](screenshots/processes.png)
+
+## System Requirements
+- Windows x64
+- Windows PowerShell
+- A terminal with Unicode and color support
+
+## License
+It is licensed under the MIT license. 
