@@ -64,9 +64,7 @@ export function useWindowsTelemetry(refreshMs = 2000) {
                                 setTelemetry(data);
                             }
                         } catch {
-                            if (active) {
-                                setTelemetry(null);
-                            }
+                            continue;
                         }
                     }
                 }

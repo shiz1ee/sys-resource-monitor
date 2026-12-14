@@ -92,25 +92,25 @@ while ($true) {
     $processes = $null
     
     try {
-        $disk = Get-CimInstance Win32_perfFormattedData_PerfDisk_PhysicalDisk |
+        $disk = Get-CimInstance Win32_perfFormattedData_PerfDisk_PhysicalDisk -Property Name, DiskReadBytesPersec, DiskWriteBytesPersec, PercentIdleTime |
             Where-Object { $_.Name -eq '_Total' } |
             Select-Object Name, DiskReadBytesPersec, DiskWriteBytesPersec, PercentIdleTime
     } catch {}
             
     try {
-        $network = @(Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface |
+        $network = @(Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface -Property Name, BytesReceivedPersec, BytesSentPersec |
             Select-Object Name, BytesReceivedPersec, BytesSentPersec)
     } catch {}
 
     try {
-        $memory = @(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory)
+        $memory = @(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory -Property Name, DedicatedUsage, SharedUsage)
 
         $engineLoads = @{}
         $adapterLoads = @{}
         $engineAvailable = $false
 
         try {
-            $engines = Get-CimInstance Win32_PerfFormattedData_GpuPerformanceCounters_GPUEngine
+            $engines = Get-CimInstance Win32_PerfFormattedData_GpuPerformanceCounters_GPUEngine -Property Name, UtilizationPercentage
 
             foreach ($engine in $engines) {
                 if ($engine.Name -match '^pid_[0-9]+_') {
@@ -162,7 +162,7 @@ while ($true) {
 
     try {
         $processes = @(
-            Get-CimInstance Win32_PerfFormattedData_PerfProc_process |
+            Get-CimInstance Win32_PerfFormattedData_PerfProc_process -Property IDProcess, Name, PercentProcessorTime, WorkingSetPrivate |
                 Where-Object { $_.IDProcess -gt 0 -and $_.Name -ne '_Total' } |
                 ForEach-Object {
                     [PSCustomObject]@{
