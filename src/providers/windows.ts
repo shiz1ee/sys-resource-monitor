@@ -34,7 +34,7 @@ export type WindowsTelemetry = {
     processes: ProcessTelemetry[] | null;
 };
 
-const telemetryScript = `
+const telemetryScript = (refreshMs: number) => `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
@@ -184,17 +184,17 @@ while ($true) {
         processes = $processes
     } | ConvertTo-Json -Depth 4 -Compress
     
-    Start-Sleep -Seconds 2
+    Start-Sleep -Milliseconds ${refreshMs}
 }`
 
-export function startWindowsMonitor() {
+export function startWindowsMonitor(refreshMs = 2000) {
     return Bun.spawn(
         [
             "powershell.exe",
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            telemetryScript,
+            telemetryScript(refreshMs),
         ],
         {
             stdout: "pipe",

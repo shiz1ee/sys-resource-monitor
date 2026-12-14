@@ -7,13 +7,16 @@ import {
     calculateMemoryUsage,
 } from "../utils/system";
 
-export function useTelementry() {
+export function useTelementry(refreshMs = 1000) {
     const [system, setSystem] = useState(getSystemInfo);
     const [cpuUsage, setCpuUsage] = useState<number | null>(null);
     const [cpuHistory, setCpuHistory] = useState<number[]>([]);
     const [memoryHistory, setMemoryHistory] = useState<number[]>([]);
 
     useEffect(() => {
+        setCpuUsage(null);
+        setCpuHistory([]);
+        setMemoryHistory([]);
         let previousCpu = getCpuTimes();
 
         const interval = setInterval(() => {
@@ -35,10 +38,10 @@ export function useTelementry() {
             
             setCpuHistory(prev => [...prev, usage].slice(-30));
             setMemoryHistory(prev => [...prev, memoryUsage].slice(-30));
-        }, 1000);
+        }, refreshMs);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [refreshMs]);
 
     const { usedMemory, memoryUsage } =
         calculateMemoryUsage(system);

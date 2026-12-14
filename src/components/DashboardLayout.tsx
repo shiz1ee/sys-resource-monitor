@@ -113,7 +113,7 @@ export function DashboardLayout({
                 </scrollbox>
             )}
 
-            <StatusBar />
+            <StatusBar width={layout.width}/>
         </box>
     )
 }

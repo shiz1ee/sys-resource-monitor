@@ -5,17 +5,18 @@ import {
     type WindowsTelemetry,
 } from "../providers/windows";
 
-export function useWindowsTelemetry() {
+export function useWindowsTelemetry(refreshMs = 2000) {
     const [telemetry, setTelemetry] =
         useState<WindowsTelemetry | null>(null);
     
     useEffect(() => {
         if (process.platform !== "win32") return;
+        setTelemetry(null);
 
         let proc: ReturnType<typeof startWindowsMonitor>;
 
         try {
-            proc = startWindowsMonitor();
+            proc = startWindowsMonitor(refreshMs);
         } catch {
             setTelemetry(null);
             return;
@@ -87,7 +88,7 @@ export function useWindowsTelemetry() {
 
             stop();
         };
-    }, []);
+    }, [refreshMs]);
 
     return {
         disk: telemetry?.disk ?? null,

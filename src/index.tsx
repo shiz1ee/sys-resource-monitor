@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createCliRenderer, TextAttributes } from "@opentui/core";
 import { createRoot, useKeyboard } from "@opentui/react";
 import { ResourcePanel } from "./components/ResourcePanel";
@@ -19,13 +19,23 @@ import {
 } from "./hooks/useResponsiveLayout"
 import { GpuPanel } from "./components/GpuPanel";
 import { ProcessPanel } from "./components/ProcessPanel";
+import { SettingsPanel } from "./components/SettingsPanel";
+import { refreshModes, nextRefreshMode, loadRefreshMode, saveRefreshMode } from "./settings";
 
 function App({ onExit }: { onExit: () => void }) {
     const [details, setDetails] = useState(false);
     const [showGpu, setShowGpu] = useState(false);
     const [showProcesses, setShowProcesses] = useState(false);
+    const [showSettings, setShowSettings] = useState(false);
+    const [mode, setMode] = useState(loadRefreshMode)
 
-    const layout = useResponsiveLayout(details || showGpu || showProcesses);
+    const config = refreshModes[mode];
+
+    useEffect(() => {
+        saveRefreshMode(mode);
+    }, [mode]);
+
+    const layout = useResponsiveLayout(details || showGpu || showProcesses || showSettings);
 
     useKeyboard((key) => {
     if (
@@ -39,16 +49,26 @@ function App({ onExit }: { onExit: () => void }) {
     if (key.name === "g") {
         setShowGpu(prev => !prev);
         setShowProcesses(false);
+        setShowSettings(false);
     }
     if (key.name === "p") {
         setShowProcesses(prev => !prev);
         setShowGpu(false);
+        setShowSettings(false);
+    }
+    if (key.name === "h") {
+        setShowSettings(prev => !prev);
+        setShowGpu(false);
+        setShowProcesses(false);
+    }
+    if (key.name === "r" && showSettings) {
+        setMode(prev => nextRefreshMode(prev));
     }
     });
 
-    const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry();
+    const { system, cpuUsage, usedMemory, memoryUsage, cpuHistory, memoryHistory, } = useTelementry(config.cpuMs);
     const drives = useStorage();
-    const { disk, network, gpu , processes} = useWindowsTelemetry();
+    const { disk, network, gpu , processes} = useWindowsTelemetry(config.windowsMs);
 
     const diskActivity = disk
     ? Math.max(0, Math.min(100, 100 - disk.PercentIdleTime))
@@ -62,7 +82,9 @@ function App({ onExit }: { onExit: () => void }) {
     >
         
 
-        {showProcesses ? (
+        {showSettings ? (
+            <SettingsPanel  width={layout.contentWidth} mode={mode}/>
+        ) : showProcesses ? (
             <ProcessPanel  width={layout.contentWidth} processes={processes}/>
         ): showGpu ? (
             <GpuPanel 
@@ -108,7 +130,7 @@ function App({ onExit }: { onExit: () => void }) {
                     flexShrink={0}
                 >
                     <text attributes={TextAttributes.DIM}>
-                        HISTORY // {Math.min(30, layout.chartWidth)}s
+                        HISTORY // {Math.min(30, layout.chartWidth) * config.cpuMs / 1000}s MAX
                     </text>
 
                     <Sparkline
@@ -150,7 +172,7 @@ function App({ onExit }: { onExit: () => void }) {
                     flexShrink={0}
                 >
                     <text attributes={TextAttributes.DIM}>
-                        HISTORY // {Math.min(30, layout.chartWidth)}s
+                        HISTORY // {Math.min(30, layout.chartWidth) * config.cpuMs / 1000}s MAX
                     </text>
 
                     <Sparkline

@@ -1,6 +1,7 @@
 import { theme } from "../theme"
 
-export function StatusBar() {
+export function StatusBar({ width }: { width: number }) {
+    const compact = width < 75;
     return (
         <box
             width="100%"
@@ -14,11 +15,13 @@ export function StatusBar() {
             flexShrink={0} 
         >
             <text fg={theme.success} wrapMode="none">
-                ■ SYSTEM ONLINE
+                {compact ? "■ ONLINE" : "■ SYSTEM ONLINE"}
             </text>
 
             <text fg={theme.muted} wrapMode="none">
-                P: PROC | G: GPU | D: VIEW | ESC: EXIT
+                {compact
+                    ? "P:PROC G:GPU D:VIEW H:HELP ESC"
+                    : "P: PROC | G: GPU | D: VIEW | H: HELP | ESC"}
             </text>
 
         </box>
