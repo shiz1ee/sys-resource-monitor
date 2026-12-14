@@ -74,7 +74,7 @@ export function DashboardLayout({
                         </text>
 
                         <text attributes={TextAttributes.DIM} flexShrink={0}>
-                            VERSION 0.1.0
+                            VERSION 1.0.0
                         </text>
 
                         <text attributes={TextAttributes.DIM} flexShrink={0}>
